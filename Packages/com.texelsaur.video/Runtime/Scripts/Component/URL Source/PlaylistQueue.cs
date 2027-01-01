@@ -628,14 +628,11 @@ namespace Texel
 
             if (_usingVerbose) _DebugVerbose("Deserialize");
 
-            if (syncQueueUpdate > prevQueueUpdate)
-            {
-                if (_usingVerbose) _DebugVerbose($"  queueUpdate {prevQueueUpdate} -> {syncQueueUpdate}");
-                prevQueueUpdate = syncQueueUpdate;
-                _PopulateResolver();
+            if (_usingVerbose) _DebugVerbose($"  queueUpdate {prevQueueUpdate} -> {syncQueueUpdate}");
+            prevQueueUpdate = syncQueueUpdate;
+            _PopulateResolver();
 
-                _EventListChange();
-            }
+            _EventListChange();
 
             if (syncTrackChangeUpdate > prevTrackChangeUpdate)
             {
@@ -657,7 +654,6 @@ namespace Texel
             {
                 if (_usingVerbose) _DebugVerbose($"  trackAddedUpdate {prevTrackAddedUpdate} -> {syncTrackAddedUpdate}");
                 prevTrackAddedUpdate = syncTrackAddedUpdate;
-                _UpdateInfoResolver();
             }
         }
 
@@ -681,7 +677,7 @@ namespace Texel
 
             for (int i = 0; i < syncTrackCount; i++)
             {
-                if (syncEntries[i].x == -1)
+                if (syncEntries[i].x != -1)
                     continue;
 
                 bool hasTitle = usingTitles && syncTitles[i] != "";
@@ -957,24 +953,6 @@ namespace Texel
             }
 
             return false;
-        }
-
-        void _UpdateInfoResolver()
-        {
-            UrlInfoResolver resolver = videoPlayer.UrlInfoResolver;
-            if (!resolver)
-                return;
-            if (!usingTitles && !usingAuthors)
-                return;
-
-            if (_usingDebug) _DebugVerbose($"Updating info resolver for {syncTrackCount} tracks");
-
-            for (int i = 0; i < syncTrackCount; i++)
-            {
-                string title = usingTitles ? syncTitles[i] : null;
-                string author = usingAuthors ? syncAuthors[i] : null;
-                resolver._AddInfo(syncUrls[i], title, author);
-            }
         }
 
         public bool _AddTrack(int playlistIndex, int catalogIndex, int trackIndex)
